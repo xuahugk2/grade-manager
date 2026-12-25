@@ -1,5 +1,6 @@
 import type { SubjectInput } from '../core/backup';
 import { formatNum, parseScore, PASS_SCORE, subjectScore } from '../core/grades';
+import type { Subject } from '../core/types';
 import { h } from './dom';
 import type { Screen } from './screen';
 import { T } from './text';
@@ -74,10 +75,20 @@ export function editScreen(id: string | null): Screen {
         if (v === 'invalid' || (v === null && hasScore)) fail(n, T.errCount);
       }
       if (!ok) return;
-      store.saveSubject(current ? { ...read(), id: current.id } : read());
+      if (!current) {
+        store.saveSubject(read());
+      } else {
+        const latest = state.subjects.find((s) => s.id === current.id);
+        if (!latest) {
+          gone.textContent = T.errGone;
+          return;
+        }
+        store.saveSubject(keepRemoteChanges(latest, read()));
+      }
       go('#/subjects');
     };
 
+    const gone = h('p', { class: 'error', role: 'alert' });
     const form = h('form', { novalidate: true, onsubmit: save, oninput: update, onchange: update },
       nameField,
       h('div', { class: 'three' },
@@ -87,6 +98,7 @@ export function editScreen(id: string | null): Screen {
       h('label', { class: 'check' }, finalOnly, T.finalOnly),
       h('div', { class: 'two' }, midtermField, finalField),
       h('div', { class: 'result' }, h('span', {}, T.score), preview),
+      gone,
       h('button', { class: 'primary', type: 'submit' }, T.save),
       current ? h('button', {
         class: 'danger', type: 'button',
@@ -98,6 +110,15 @@ export function editScreen(id: string | null): Screen {
       }, T.remove) : null,
     );
     update();
+    const opened = current ? read() : null;
+    /** Fields left as they were when the form opened take the newest synced value. */
+    function keepRemoteChanges(latest: Subject, typed: SubjectInput): SubjectInput & { id: string } {
+      const result: Record<string, unknown> = { id: latest.id };
+      for (const key of Object.keys(typed) as (keyof SubjectInput)[]) {
+        result[key] = typed[key] === opened![key] ? latest[key] : typed[key];
+      }
+      return result as SubjectInput & { id: string };
+    }
     return h('main', {},
       h('a', { class: 'back', href: '#/subjects' }, T.back),
       h('h1', {}, current ? T.editSubject : T.addSubject),

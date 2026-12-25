@@ -23,3 +23,8 @@ test('semester summaries', () => {
   expect(k2).toMatchObject({ complete: false, rank: null, met: null });
   expect(none).toMatchObject({ semester: null, target: null, rank: null, met: null });
 });
+
+test('a required average of exactly 10 is still possible', () => {
+  expect(requiredAverage([scored(4.3, 46)], { ...DEFAULT_SETTINGS, targetGpa: 7.15 }))
+    .toEqual({ kind: 'need', remaining: 46, value: 10 });
+});

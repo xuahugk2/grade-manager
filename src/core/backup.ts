@@ -45,10 +45,31 @@ export function parseBackup(text: string): { ok: true; data: Backup } | { ok: fa
 
 const norm = (text: string) => text.trim().toLocaleLowerCase('vi');
 
-function isSame(a: SubjectInput, b: SubjectInput): boolean {
-  if (norm(a.code) && norm(b.code)) return norm(a.code) === norm(b.code);
+function sameName(a: SubjectInput, b: SubjectInput): boolean {
   if (norm(a.name) !== norm(b.name)) return false;
   return a.semester === null || b.semester === null || a.semester === b.semester;
+}
+
+/** Codes used by differently named subjects, which therefore cannot identify one. */
+function ambiguousCodes(...lists: SubjectInput[][]): Set<string> {
+  const found = new Set<string>();
+  for (const list of lists) {
+    const names = new Map<string, string>();
+    for (const s of list) {
+      const code = norm(s.code);
+      if (!code) continue;
+      if (names.has(code) && names.get(code) !== norm(s.name)) found.add(code);
+      names.set(code, norm(s.name));
+    }
+  }
+  return found;
+}
+
+function findMatch<T extends SubjectInput>(list: T[], next: SubjectInput, ambiguous: Set<string>): number {
+  const exact = list.findIndex((s) => sameName(s, next) && (!norm(s.code) || !norm(next.code) || norm(s.code) === norm(next.code)));
+  if (exact >= 0) return exact;
+  const code = norm(next.code);
+  return code && !ambiguous.has(code) ? list.findIndex((s) => norm(s.code) === code) : -1;
 }
 
 /** Empty values in `next` keep what `base` already has. */
@@ -68,13 +89,14 @@ function merge<T extends SubjectInput>(base: T, next: SubjectInput): T {
 export function planImport(existing: Subject[], incoming: SubjectInput[]): ImportPlan {
   const add: SubjectInput[] = [];
   const updates = new Map<string, Subject>();
+  const ambiguous = ambiguousCodes(existing, incoming);
   for (const next of incoming) {
-    const match = existing.find((s) => isSame(s, next));
+    const match = existing[findMatch(existing, next, ambiguous)];
     if (match) {
       updates.set(match.id, merge(updates.get(match.id) ?? match, next));
       continue;
     }
-    const i = add.findIndex((s) => isSame(s, next));
+    const i = findMatch(add, next, ambiguous);
     if (i >= 0) add[i] = merge(add[i], next);
     else add.push(merge(next, next));
   }

@@ -42,9 +42,10 @@ export function requiredAverage(subjects: Subject[], settings: Settings): Requir
   const { tenths, credits } = totals(subjects, settings.midtermWeight, true);
   const remaining = settings.requiredCredits - credits;
   if (remaining <= 0) return { kind: 'done' };
-  const value = (settings.targetGpa * settings.requiredCredits - tenths / 10) / remaining;
-  if (value > 10) return { kind: 'impossible' };
-  return { kind: 'need', remaining, value: Math.max(0, Math.round(value * 100) / 100) };
+  // Hundredths of a point, in integers, so that exactly 10 is not mistaken for more.
+  const points = Math.round(settings.targetGpa * 100) * settings.requiredCredits - tenths * 10;
+  if (points > 1000 * remaining) return { kind: 'impossible' };
+  return { kind: 'need', remaining, value: Math.max(0, Math.round(points / remaining)) / 100 };
 }
 
 export function semesterSummaries(subjects: Subject[], settings: Settings): SemesterSummary[] {

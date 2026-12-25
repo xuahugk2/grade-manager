@@ -43,6 +43,7 @@ export const T = {
   save: 'Lưu môn',
   remove: 'Xóa môn',
   confirmRemove: 'Xóa môn này?',
+  errGone: 'Môn này đã bị xóa trên máy khác',
   errName: 'Nhập tên môn',
   errScore: 'Nhập điểm từ 0 đến 10, ví dụ 8,5',
   errCount: 'Nhập số nguyên từ 1',

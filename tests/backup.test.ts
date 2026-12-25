@@ -34,3 +34,13 @@ test('export round trips', () => {
   const text = JSON.stringify(toBackup(have, DEFAULT_SETTINGS, new Date(0)));
   expect(parseBackup(text)).toMatchObject({ ok: true, data: { subjects: [{ code: 'M01', final: 9 }] } });
 });
+
+test('different subjects sharing a code stay apart', () => {
+  const two = [
+    subject({ id: 'a', code: 'X', name: 'Alpha', midterm: 9, final: 9 }),
+    subject({ id: 'b', code: 'X', name: 'Beta', midterm: 3, final: 3 }),
+  ];
+  const { subjects } = toBackup(two, DEFAULT_SETTINGS, new Date(0));
+  expect(planImport(two, subjects)).toEqual({ add: [], update: [] });
+  expect(planImport([], subjects).add.map((s) => s.name)).toEqual(['Alpha', 'Beta']);
+});
