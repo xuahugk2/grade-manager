@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.superpowers/
+*.xlsx
+course-list.json
