@@ -1,5 +1,5 @@
 import { version } from '../../package.json';
-import { parseBackup, planImport, toBackup } from '../core/backup';
+import { parseBackup, planImport, scoredWithoutCredits, toBackup } from '../core/backup';
 import { formatNum, parseScore } from '../core/grades';
 import { semesterSummaries } from '../core/summary';
 import type { Settings } from '../core/types';
@@ -60,6 +60,11 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
       return;
     }
     const plan = planImport(state.subjects, result.data.subjects);
+    const broken = scoredWithoutCredits(plan);
+    if (broken.length) {
+      message.textContent = T.errNoCredits(broken.join(', '));
+      return;
+    }
     if (!confirm(T.confirmImport(plan.add.length, plan.update.length))) return;
     notice = message.textContent = T.imported;
     store.applyImport(plan, result.data.settings);

@@ -84,3 +84,10 @@ test('a subject that already shares a code can still be edited, and empty codes 
   click(second.root, 'Lưu môn');
   expect(second.save).toHaveBeenCalled();
 });
+
+test('a link to a subject that does not exist says so', () => {
+  const { text, root } = start('#/subjects/nope', [subject({ id: 'x' })]);
+  expect(text()).toContain('Không tìm thấy môn này');
+  expect(root.querySelector('form')).toBeNull();
+  expect(root.querySelector('a.back')).not.toBeNull();
+});

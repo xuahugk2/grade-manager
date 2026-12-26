@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, test, vi } from 'vitest';
 import pkg from '../package.json';
+import { subject } from './helpers';
 import { field, start, type } from './ui';
 
 const choose = (root: HTMLElement, content: string) => {
@@ -58,4 +59,26 @@ test('required credits are not typed in by hand', () => {
 
 test('settings show which version is running', () => {
   expect(start('#/settings').text()).toContain(`Phiên bản ${pkg.version}`);
+});
+
+const entry = (patch: object) => ({ name: 'A', code: 'A1', semester: null, credits: null, midterm: null,
+  final: null, finalOnly: false, ...patch });
+const file = (...subjects: object[]) => JSON.stringify({ version: 1, exportedAt: '', subjects });
+
+test('a scored subject without credits stops the whole import and is named', async () => {
+  const answer = vi.fn(() => true);
+  vi.stubGlobal('confirm', answer);
+  const { root, applyImport, text } = start('#/settings');
+  await choose(root, file(entry({ name: 'B', code: 'B1', credits: 2 }), entry({ final: 8 })));
+  expect(text()).toContain('Môn đã có điểm nhưng thiếu số tín chỉ: A');
+  expect(answer).not.toHaveBeenCalled();
+  expect(applyImport).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
+test('a file may leave credits empty when the app already has them', async () => {
+  vi.stubGlobal('confirm', () => true);
+  const { root, applyImport } = start('#/settings', [subject({ id: 'x', name: 'A', code: 'A1', credits: 3 })]);
+  await choose(root, file(entry({ final: 8, midterm: 7 })));
+  expect(applyImport).toHaveBeenCalledTimes(1);
+  vi.unstubAllGlobals();
 });

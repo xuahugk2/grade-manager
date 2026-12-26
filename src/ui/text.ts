@@ -61,6 +61,8 @@ export const T = {
   syncPending: 'Chưa đồng bộ, app sẽ tự gửi khi có mạng',
   syncFailed: 'Có lỗi khi lưu hoặc đồng bộ. Hãy kiểm tra thay đổi vừa rồi.',
   dismiss: 'Đã hiểu',
+  errNoCredits: (names: string) => `Chưa nhập. Môn đã có điểm nhưng thiếu số tín chỉ: ${names}`,
+  notFound: 'Không tìm thấy môn này. Có thể nó đã bị xóa.',
   version: (v: string) => `Phiên bản ${v}`,
   importErrors: {
     invalidJson: 'File không đúng định dạng',
