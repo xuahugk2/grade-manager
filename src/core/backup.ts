@@ -85,6 +85,13 @@ function merge<T extends SubjectInput>(base: T, next: SubjectInput): T {
   };
 }
 
+/** Names of subjects the import would leave with a score but no credits, which GPA would silently skip. */
+export function scoredWithoutCredits(plan: ImportPlan): string[] {
+  return [...plan.add, ...plan.update]
+    .filter((s) => s.credits === null && (s.midterm !== null || s.final !== null))
+    .map((s) => s.name);
+}
+
 export function planImport(existing: Subject[], incoming: SubjectInput[]): ImportPlan {
   const add: SubjectInput[] = [];
   const updates = new Map<string, Subject>();
