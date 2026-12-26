@@ -9,3 +9,9 @@ The interface is in Vietnamese; the code is in English.
     npm run build
 
 Setup and deployment: [docs/SETUP.md](docs/SETUP.md).
+
+## Branch names
+
+`<type>/<short-description>`, lowercase English, words joined by `-`.
+Types: `feat`, `fix`, `docs`, `refactor`, `test`, `style`, `chore`, `build`, `ci`.
+One branch per piece of work, for example `fix/gpa-rounding`.
