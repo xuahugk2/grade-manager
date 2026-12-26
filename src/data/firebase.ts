@@ -7,6 +7,7 @@ import {
 import { DEFAULT_SETTINGS, type Settings, type Subject } from '../core/types';
 import { firebaseConfig } from './firebaseConfig';
 import type { Store } from './store';
+import { syncTracker } from './syncStatus';
 
 export function initFirebase() {
   const app = initializeApp(firebaseConfig);
@@ -19,9 +20,14 @@ export function initFirebase() {
     const subjects = collection(db, 'users', uid, 'subjects');
     const settingsDoc = doc(db, 'users', uid, 'meta', 'settings');
     let denied = () => {};
+    let changed = () => {};
+    const sync = syncTracker(() => waitForPendingWrites(db), () => changed());
     const report = (error: { code?: string }) => {
       if (error.code === 'permission-denied') denied();
-      else console.error(error);
+      else {
+        console.error(error);
+        sync.fail();
+      }
     };
     return {
       watch(onState, onDenied) {
@@ -29,7 +35,9 @@ export function initFirebase() {
         let list: Subject[] | undefined;
         let settings: Settings | undefined;
         // Emit only once both have arrived, so defaults never stand in for saved settings.
-        const emit = () => { if (list && settings) onState({ subjects: list, settings }); };
+        const emit = () => { if (list && settings) onState({ subjects: list, settings, sync: sync.status() }); };
+        changed = emit;
+        sync.track();
         const stopSubjects = onSnapshot(subjects, (snap) => {
           list = snap.docs.map((d) => ({ ...(d.data() as Omit<Subject, 'id'>), id: d.id }));
           emit();
@@ -38,17 +46,20 @@ export function initFirebase() {
           settings = { ...DEFAULT_SETTINGS, ...(snap.data() as Partial<Settings> | undefined) };
           emit();
         }, report);
-        return () => { stopSubjects(); stopSettings(); };
+        return () => { changed = () => {}; stopSubjects(); stopSettings(); };
       },
       saveSubject({ id, ...data }) {
         const ref = id ? doc(subjects, id) : doc(subjects);
         setDoc(ref, { ...data, updatedAt: Date.now() }).catch(report);
+        sync.track();
       },
       deleteSubject(id) {
         deleteDoc(doc(subjects, id)).catch(report);
+        sync.track();
       },
       saveSettings(settings) {
         setDoc(settingsDoc, settings).catch(report);
+        sync.track();
       },
       applyImport(plan, settings) {
         const writes = [
@@ -62,6 +73,7 @@ export function initFirebase() {
           batch.commit().catch(report);
         }
         if (settings) setDoc(settingsDoc, settings).catch(report);
+        sync.track();
       },
     };
   }

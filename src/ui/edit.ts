@@ -10,6 +10,7 @@ const parseCount = (text: string): number | null | 'invalid' => {
   if (!t) return null;
   return /^\d+$/.test(t) && Number(t) >= 1 ? Number(t) : 'invalid';
 };
+const sameCode = (code: string) => code.trim().toLocaleLowerCase('vi');
 const num = (n: number | null) => (n === null ? '' : String(n).replace('.', ','));
 
 export function editScreen(id: string | null): Screen {
@@ -73,6 +74,12 @@ export function editScreen(id: string | null): Screen {
       for (const n of ['semester', 'credits']) {
         const v = parseCount(value(n));
         if (v === 'invalid' || (v === null && hasScore)) fail(n, T.errCount);
+      }
+      // Only a new or changed code is checked, so older duplicates stay editable.
+      const code = sameCode(value('code'));
+      if (code && code !== sameCode(current?.code ?? '')) {
+        const taken = state.subjects.find((s) => s.id !== current?.id && sameCode(s.code) === code);
+        if (taken) fail('code', T.errCodeUsed(taken.name));
       }
       if (!ok) return;
       if (!current) {

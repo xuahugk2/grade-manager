@@ -38,6 +38,23 @@ export function mountApp(root: HTMLElement, store: Store, options: { signOut(): 
   let state: State | null = null;
   let shown: string | null = null;
   let denied = false;
+  let dismissed = 0;
+
+  // Lives outside the screens so it can change while a form is being typed in.
+  const syncText = h('span', {});
+  const dismiss = h('button', { type: 'button', onclick: () => {
+    dismissed = state?.sync?.failures ?? 0;
+    showSync();
+  } }, T.dismiss);
+  const banner = h('div', { class: 'sync', role: 'status', hidden: true }, syncText, dismiss);
+  const showSync = () => {
+    const failed = (state?.sync?.failures ?? 0) > dismissed;
+    const pending = state?.sync?.pending ?? false;
+    banner.hidden = !failed && !pending;
+    banner.classList.toggle('failed', failed);
+    syncText.textContent = failed ? T.syncFailed : pending ? T.syncPending : '';
+    dismiss.hidden = !failed;
+  };
 
   const render = () => {
     if (denied) {
@@ -57,7 +74,8 @@ export function mountApp(root: HTMLElement, store: Store, options: { signOut(): 
       nodes.push(h('nav', {}, ...TABS.map(([href, label, path]) =>
         h('a', href === tab ? { href, 'aria-current': 'page' } : { href }, icon(path), label))));
     }
-    root.replaceChildren(...nodes);
+    showSync();
+    root.replaceChildren(banner, ...nodes);
   };
 
   const onHash = () => { if (location.hash !== shown) render(); };
@@ -74,6 +92,7 @@ export function mountApp(root: HTMLElement, store: Store, options: { signOut(): 
       if (current) Object.assign(current, next);
       else state = { ...next };
       if (first || !busy()) render();
+      else showSync();
     },
     () => { denied = true; render(); },
   );
