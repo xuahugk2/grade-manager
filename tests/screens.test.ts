@@ -9,7 +9,8 @@ test('overview shows gpa, gap, requirement and semesters', () => {
   const { text, root } = start('#/', list);
   expect(text()).toContain('6,38');
   expect(text()).toContain('còn thiếu 1,62');
-  expect(text()).toContain('Cần trung bình 7,98 ở 87 tín chỉ còn lại');
+  expect(text()).toContain('5/10');
+  expect(text()).toContain('Cần trung bình 7,60 ở 5 tín chỉ còn lại');
   expect(text()).toContain('Chưa xong kỳ');
   expect(text()).toContain('Trung bình');
   expect(root.querySelector('.gpa.below')).not.toBeNull();
@@ -28,4 +29,9 @@ test('subject names are never parsed as html', () => {
   const { text, root } = start('#/subjects', [subject({ name })]);
   expect(root.querySelector('img')).toBeNull();
   expect(text()).toContain(name);
+});
+test('overview of an empty list shows zero credits and no broken bar', () => {
+  const { text, root } = start('#/');
+  expect(text()).toContain('0/0');
+  expect(root.querySelector<HTMLElement>('.bar div')!.style.width).toBe('0%');
 });

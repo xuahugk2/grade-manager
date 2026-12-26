@@ -72,10 +72,6 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
         const v = score(text);
         return v === null ? null : { ...state.settings, targetGpa: v };
       }, T.errScore),
-      field('requiredCredits', T.requiredCredits, () => String(state.settings.requiredCredits), 'numeric', (text) => {
-        const v = whole(text, 1, 1000);
-        return v === null ? null : { ...state.settings, requiredCredits: v };
-      }, T.errCount),
       field('midtermWeight', T.midtermWeight, () => String(state.settings.midtermWeight), 'numeric', (text) => {
         const v = whole(text, 0, 100);
         if (v === null) return null;

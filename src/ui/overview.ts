@@ -1,5 +1,5 @@
 import { formatNum } from '../core/grades';
-import { completedCredits, gpa, requiredAverage, semesterSummaries } from '../core/summary';
+import { completedCredits, gpa, requiredAverage, requiredCredits, semesterSummaries } from '../core/summary';
 import { h } from './dom';
 import type { Screen } from './screen';
 import { T } from './text';
@@ -19,13 +19,14 @@ export const overviewScreen: Screen = ({ state }) => {
   const { subjects, settings } = state;
   const total = gpa(subjects, settings.midtermWeight);
   const done = completedCredits(subjects, settings.midtermWeight);
+  const required = requiredCredits(subjects);
   const need = requiredAverage(subjects, settings);
   const reached = total !== null && total >= settings.targetGpa;
   const status = total === null ? '' : reached ? 'met' : 'below';
   const gap = total === null ? null
     : h('strong', {}, reached ? T.reached : T.short(formatNum(settings.targetGpa - total, 2)));
   const bar = h('div', { class: 'bar' }, h('div', {}));
-  (bar.firstChild as HTMLElement).style.width = `${Math.min(100, (done / settings.requiredCredits) * 100)}%`;
+  (bar.firstChild as HTMLElement).style.width = `${required ? (done / required) * 100 : 0}%`;
 
   return h('main', {},
     h('section', { class: `gpa ${status}` },
@@ -34,7 +35,7 @@ export const overviewScreen: Screen = ({ state }) => {
       h('p', {}, `${T.target} ${formatNum(settings.targetGpa, 2)}${gap ? ', ' : ''}`, gap),
     ),
     h('section', {},
-      h('div', { class: 'between' }, h('span', {}, T.credits), h('b', {}, `${done}/${settings.requiredCredits}`)),
+      h('div', { class: 'between' }, h('span', {}, T.credits), h('b', {}, `${done}/${required}`)),
       bar,
       need.kind === 'need' ? h('p', {}, T.need(formatNum(need.value, 2), need.remaining))
         : need.kind === 'impossible' ? h('p', { class: 'bad' }, T.impossible) : null,
