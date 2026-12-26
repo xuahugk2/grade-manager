@@ -41,6 +41,12 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .stat b { display: block; font-size: 28px; }
 .stat span { font-size: 12px; color: var(--muted); }
 .bad { color: var(--rose); }
+.sync { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--gold-soft);
+  color: var(--ink); font-size: 13px; line-height: 1.4; }
+.sync.failed { background: #FBE3E6; color: var(--rose); }
+.sync button { flex: none; min-height: 36px; padding: 0 12px; border: 1.5px solid currentColor;
+  background: none; color: inherit; font-size: 13px; }
 
 .semester { --tone: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 14px;
   min-height: 64px; border-bottom: 1px solid var(--line); position: relative; padding: 8px 8px 8px 22px; }

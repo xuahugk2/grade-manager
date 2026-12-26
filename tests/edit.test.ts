@@ -59,3 +59,28 @@ test('a subject deleted elsewhere is not brought back', () => {
   expect(save).not.toHaveBeenCalled();
   expect(text()).toContain('Môn này đã bị xóa trên máy khác');
 });
+
+test('a course code already in use is refused, ignoring case and spaces', () => {
+  const { root, text, save } = start('#/subjects/new', [subject({ id: 'x', name: 'Logic', code: 'LG01' })]);
+  fill(root, { name: 'Other', code: ' lg01 ' });
+  click(root, 'Lưu môn');
+  expect(save).not.toHaveBeenCalled();
+  expect(text()).toContain('Mã này đã dùng cho môn Logic');
+});
+test('changing a code to one in use is refused', () => {
+  const list = [subject({ id: 'x', name: 'Logic', code: 'LG01' }), subject({ id: 'y', name: 'Other', code: 'OT01' })];
+  const { root, save } = start('#/subjects/y', list);
+  fill(root, { code: 'LG01' });
+  click(root, 'Lưu môn');
+  expect(save).not.toHaveBeenCalled();
+});
+test('a subject that already shares a code can still be edited, and empty codes never clash', () => {
+  const list = [subject({ id: 'x', code: 'A' }), subject({ id: 'y', code: 'A' }), subject({ id: 'z' })];
+  const first = start('#/subjects/y', list);
+  click(first.root, 'Lưu môn');
+  expect(first.save).toHaveBeenCalled();
+  const second = start('#/subjects/new', list);
+  fill(second.root, { name: 'New' });
+  click(second.root, 'Lưu môn');
+  expect(second.save).toHaveBeenCalled();
+});

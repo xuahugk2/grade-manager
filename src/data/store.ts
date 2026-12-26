@@ -1,7 +1,8 @@
 import type { ImportPlan, SubjectInput } from '../core/backup';
 import type { Settings, Subject } from '../core/types';
+import type { SyncStatus } from './syncStatus';
 
-export type State = { subjects: Subject[]; settings: Settings };
+export type State = { subjects: Subject[]; settings: Settings; sync?: SyncStatus };
 
 /** Writes return nothing on purpose: offline, a Firestore write does not settle. */
 export interface Store {

@@ -57,6 +57,10 @@ export const T = {
   semesterTargets: 'Mục tiêu từng kỳ',
   confirmImport: (add: number, update: number) => `Thêm ${add} môn, cập nhật ${update} môn?`,
   imported: 'Đã nhập sao lưu',
+  errCodeUsed: (name: string) => `Mã này đã dùng cho môn ${name}`,
+  syncPending: 'Chưa đồng bộ, app sẽ tự gửi khi có mạng',
+  syncFailed: 'Có lỗi khi lưu hoặc đồng bộ. Hãy kiểm tra thay đổi vừa rồi.',
+  dismiss: 'Đã hiểu',
   importErrors: {
     invalidJson: 'File không đúng định dạng',
     unsupportedVersion: 'File sao lưu không đúng phiên bản',
