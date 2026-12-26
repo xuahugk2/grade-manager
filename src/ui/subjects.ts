@@ -19,7 +19,8 @@ export const subjectsScreen: Screen = ({ state }) => {
           const fill = h('i', {});
           fill.style.width = `${(score ?? 0) * 10}%`;
           return h('a', { class: `subject ${failed ? 'failed' : ''}`, href: `#/subjects/${s.id}` },
-            h('span', { class: 'between' }, h('span', { class: 'name' }, s.name),
+            h('span', { class: 'between' },
+              h('span', { class: 'name' }, s.name, s.code ? h('small', { class: 'code' }, s.code) : null),
               score === null ? h('small', {}, T.noScore)
                 : h('b', { class: failed ? 'fail' : '' }, formatNum(score, 1))),
             h('span', { class: 'under' }, h('small', {}, T.creditCount(s.credits)),

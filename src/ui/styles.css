@@ -59,6 +59,7 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .subject b { font-size: 20px; color: var(--teal); }
 .subject b.fail { color: var(--rose); }
 .subject small { flex: none; }
+.subject .code { display: block; }
 .under { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .under small { min-width: 62px; }
 .meter { flex: 1; height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; }
