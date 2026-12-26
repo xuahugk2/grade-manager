@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { expect, test, vi } from 'vitest';
+import pkg from '../package.json';
 import { field, start, type } from './ui';
 
 const choose = (root: HTMLElement, content: string) => {
@@ -53,4 +54,8 @@ test('the import confirmation stays visible after the screen redraws', async () 
 test('required credits are not typed in by hand', () => {
   const { root } = start('#/settings');
   expect(field(root, 'requiredCredits')).toBeNull();
+});
+
+test('settings show which version is running', () => {
+  expect(start('#/settings').text()).toContain(`Phiên bản ${pkg.version}`);
 });

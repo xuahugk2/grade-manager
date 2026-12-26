@@ -1,0 +1,12 @@
+# Versions
+
+Newest first. Rules are in the [README](../README.md#versioning).
+
+| Version | Date | Change |
+|---|---|---|
+| 1.5.0 | 2026-12-26 | Versioning rules; the running version is shown in Settings |
+| 1.4.0 | 2026-12-26 | Refuse duplicate course codes; show unsynced changes and save errors |
+| 1.3.0 | 2026-12-26 | Course codes in the subject list |
+| 1.2.0 | 2026-12-26 | Interface redesigned around a GPA dial |
+| 1.1.0 | 2026-12-26 | Required credits are summed from the subject list |
+| 1.0.0 | 2026-12-26 | First release |
