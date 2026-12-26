@@ -65,9 +65,10 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
   });
 
   return h('main', {},
-    h('h1', {}, T.tabs.settings),
+    h('header', { class: 'top' }, h('h1', {}, T.tabs.settings)),
+    h('div', { class: 'body' },
     message,
-    h('section', { class: 'ledger' },
+    h('section', { class: 'card' },
       field('targetGpa', T.targetGpa, () => formatNum(state.settings.targetGpa, 2), 'decimal', (text) => {
         const v = score(text);
         return v === null ? null : { ...state.settings, targetGpa: v };
@@ -79,7 +80,7 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
           ? state.settings : { ...state.settings, midtermWeight: v };
       }, T.errWeight),
       finalWeight),
-    semesters.length ? h('section', { class: 'ledger' }, h('h2', {}, T.semesterTargets),
+    semesters.length ? h('section', { class: 'card' }, h('h2', {}, T.semesterTargets),
       ...semesters.map((n) => field(`semester-${n}`, T.semester(n),
         () => formatNum(state.settings.semesterTargets[n] ?? 8, 2), 'decimal', (text) => {
           const v = score(text);
@@ -90,6 +91,6 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
       h('button', { class: 'secondary', onclick: exportFile }, T.exportBackup),
       h('button', { class: 'secondary', onclick: () => file.click() }, T.importBackup)),
     file,
-    h('button', { class: 'danger', onclick: signOut }, T.signOut),
+    h('button', { class: 'danger', onclick: signOut }, T.signOut)),
   );
 };

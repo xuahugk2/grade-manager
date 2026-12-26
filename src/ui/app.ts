@@ -7,8 +7,23 @@ import { settingsScreen } from './settings';
 import { subjectsScreen } from './subjects';
 import { T } from './text';
 
-const TABS = [['#/', T.tabs.overview], ['#/subjects', T.tabs.subjects], ['#/settings', T.tabs.settings]];
+const TABS = [
+  ['#/', T.tabs.overview, 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
+  ['#/subjects', T.tabs.subjects, 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11'],
+  ['#/settings', T.tabs.settings, 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6'],
+];
 let dispose = () => {};
+
+function icon(d: string): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+}
 
 function route(hash: string): { screen: Screen; tab: string | null } {
   if (hash === '#/subjects') return { screen: subjectsScreen, tab: '#/subjects' };
@@ -39,8 +54,8 @@ export function mountApp(root: HTMLElement, store: Store, options: { signOut(): 
     const go = (hash: string) => { location.hash = hash; render(); };
     const nodes = [screen({ store, state, go, signOut: options.signOut })];
     if (tab) {
-      nodes.push(h('nav', {}, ...TABS.map(([href, label]) =>
-        h('a', href === tab ? { href, 'aria-current': 'page' } : { href }, label))));
+      nodes.push(h('nav', {}, ...TABS.map(([href, label, path]) =>
+        h('a', href === tab ? { href, 'aria-current': 'page' } : { href }, icon(path), label))));
     }
     root.replaceChildren(...nodes);
   };
