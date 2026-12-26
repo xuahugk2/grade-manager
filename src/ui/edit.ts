@@ -16,7 +16,7 @@ export function editScreen(id: string | null): Screen {
   return ({ store, state, go }) => {
     const current = state.subjects.find((s) => s.id === id);
     if (id && !current) {
-      return h('main', {}, h('a', { class: 'back', href: '#/subjects' }, T.back));
+      return h('main', {}, h('header', { class: 'top' }, h('a', { class: 'back', href: '#/subjects' }, T.back)));
     }
 
     const errors = new Map<string, HTMLElement>();
@@ -120,8 +120,9 @@ export function editScreen(id: string | null): Screen {
       return result as SubjectInput & { id: string };
     }
     return h('main', {},
-      h('a', { class: 'back', href: '#/subjects' }, T.back),
-      h('h1', {}, current ? T.editSubject : T.addSubject),
+      h('header', { class: 'top' },
+        h('a', { class: 'back', href: '#/subjects' }, T.back),
+        h('h1', {}, current ? T.editSubject : T.addSubject)),
       form);
   };
 }

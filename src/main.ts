@@ -1,6 +1,6 @@
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/lexend/400.css';
+import '@fontsource/lexend/500.css';
+import '@fontsource/lexend/600.css';
 import { firebaseConfig } from './data/firebaseConfig';
 import { memoryStore } from './data/memoryStore';
 import { mountApp } from './ui/app';
