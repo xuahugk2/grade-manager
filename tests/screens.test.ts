@@ -53,3 +53,8 @@ test('each subject draws its score as a bar', () => {
   const { root } = start('#/subjects', [scored(8, 3, 1, 'a'), scored(null, 2, 2, 'b')]);
   expect([...root.querySelectorAll<HTMLElement>('.meter i')].map((e) => e.style.width)).toEqual(['80%', '0%']);
 });
+test('the subject list shows the course code when there is one', () => {
+  const { root } = start('#/subjects', [subject({ id: 'a', name: 'A', code: 'MLN101' }), subject({ id: 'b', name: 'B' })]);
+  expect([...root.querySelectorAll('.subject')].map((e) => e.querySelector('.code')?.textContent ?? null))
+    .toEqual(['MLN101', null]);
+});
