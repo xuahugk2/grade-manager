@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { parseBackup, planImport, toBackup } from '../core/backup';
 import { formatNum, parseScore } from '../core/grades';
 import { semesterSummaries } from '../core/summary';
@@ -91,6 +92,7 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
       h('button', { class: 'secondary', onclick: exportFile }, T.exportBackup),
       h('button', { class: 'secondary', onclick: () => file.click() }, T.importBackup)),
     file,
-    h('button', { class: 'danger', onclick: signOut }, T.signOut)),
+    h('button', { class: 'danger', onclick: signOut }, T.signOut),
+    h('p', { class: 'version' }, T.version(version))),
   );
 };

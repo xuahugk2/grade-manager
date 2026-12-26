@@ -110,6 +110,7 @@ input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--teal); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; font-size: 14px; }
 .row + .row { border-top: 1px solid var(--line); }
 .row.setting input { width: 84px; flex: none; height: 44px; text-align: right; }
+.version { color: var(--muted); font-size: 12px; text-align: center; }
 .hint { color: var(--muted); font-size: 13px; padding: 4px 0 14px; }
 
 .center { justify-content: center; align-items: center; text-align: center; gap: 20px; padding: 24px; }

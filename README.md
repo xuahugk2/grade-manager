@@ -15,3 +15,19 @@ Setup and deployment: [docs/SETUP.md](docs/SETUP.md).
 `<type>/<short-description>`, lowercase English, words joined by `-`.
 Types: `feat`, `fix`, `docs`, `refactor`, `test`, `style`, `chore`, `build`, `ci`.
 One branch per piece of work, for example `fix/gpa-rounding`.
+
+## Versioning
+
+`MAJOR.MINOR.PATCH`, raised in the same branch as the change, once per branch, by its largest change:
+
+| Change | Raise |
+|---|---|
+| Old data or backup files stop working | MAJOR |
+| `feat/` | MINOR |
+| `fix/` | PATCH |
+| `docs/`, `test/`, `style/`, `refactor/`, `chore/`, `build/`, `ci/` | none |
+
+    npm version minor --no-git-tag-version   # or patch, major
+
+Then add a line at the top of [docs/VERSIONS.md](docs/VERSIONS.md). A test fails if the two disagree.
+The number is shown at the bottom of the Settings screen.
