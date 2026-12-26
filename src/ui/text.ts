@@ -48,7 +48,6 @@ export const T = {
   errScore: 'Nhập điểm từ 0 đến 10, ví dụ 8,5',
   errCount: 'Nhập số nguyên từ 1',
   targetGpa: 'Mục tiêu GPA dài hạn',
-  requiredCredits: 'Tổng tín chỉ cần học',
   midtermWeight: 'Trọng số giữa kỳ (%)',
   finalWeight: (n: number) => `Trọng số cuối khóa: ${n}%`,
   errWeight: 'Nhập số nguyên từ 0 đến 100',

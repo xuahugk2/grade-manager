@@ -38,12 +38,18 @@ export function completedCredits(subjects: Subject[], weight: number): number {
   return totals(subjects, weight, true).credits;
 }
 
+/** Every listed subject has to be completed. */
+export function requiredCredits(subjects: Subject[]): number {
+  return subjects.reduce((sum, s) => sum + (s.credits ?? 0), 0);
+}
+
 export function requiredAverage(subjects: Subject[], settings: Settings): RequiredAverage {
   const { tenths, credits } = totals(subjects, settings.midtermWeight, true);
-  const remaining = settings.requiredCredits - credits;
+  const required = requiredCredits(subjects);
+  const remaining = required - credits;
   if (remaining <= 0) return { kind: 'done' };
   // Hundredths of a point, in integers, so that exactly 10 is not mistaken for more.
-  const points = Math.round(settings.targetGpa * 100) * settings.requiredCredits - tenths * 10;
+  const points = Math.round(settings.targetGpa * 100) * required - tenths * 10;
   if (points > 1000 * remaining) return { kind: 'impossible' };
   return { kind: 'need', remaining, value: Math.max(0, Math.round(points / remaining)) / 100 };
 }

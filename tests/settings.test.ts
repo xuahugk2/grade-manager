@@ -49,3 +49,8 @@ test('the import confirmation stays visible after the screen redraws', async () 
   expect(text()).toContain('Đã nhập sao lưu');
   vi.unstubAllGlobals();
 });
+
+test('required credits are not typed in by hand', () => {
+  const { root } = start('#/settings');
+  expect(field(root, 'requiredCredits')).toBeNull();
+});

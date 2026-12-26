@@ -44,3 +44,8 @@ test('different subjects sharing a code stay apart', () => {
   expect(planImport(two, subjects)).toEqual({ add: [], update: [] });
   expect(planImport([], subjects).add.map((s) => s.name)).toEqual(['Alpha', 'Beta']);
 });
+
+test('settings without required credits are valid', () => {
+  const settings = { targetGpa: 8, midtermWeight: 40, semesterTargets: {} };
+  expect(parseBackup(JSON.stringify({ version: 1, exportedAt: '', subjects: [], settings })).ok).toBe(true);
+});

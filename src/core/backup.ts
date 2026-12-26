@@ -24,7 +24,6 @@ const isSubject = (s: unknown): boolean =>
 
 const isSettings = (s: unknown): boolean =>
   isObject(s) && typeof s.targetGpa === 'number' && isScore(s.targetGpa)
-  && typeof s.requiredCredits === 'number' && isCount(s.requiredCredits)
   && Number.isInteger(s.midtermWeight) && (s.midtermWeight as number) >= 0 && (s.midtermWeight as number) <= 100
   && isObject(s.semesterTargets)
   && Object.values(s.semesterTargets).every((t) => typeof t === 'number' && isScore(t));

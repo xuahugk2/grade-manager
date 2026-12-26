@@ -50,11 +50,12 @@ Dòng "Cần trung bình..." là mình đề xuất thêm. Nếu kết quả tr�
 
 **Sửa môn**: tên (bắt buộc), mã, kỳ (số nguyên từ 1), tín chỉ (số nguyên từ 1), điểm giữa học phần, điểm cuối khóa (0 đến 10, được để trống), ô đánh dấu "Chỉ có điểm cuối" cho thực tập, khóa luận, thi tốt nghiệp (mình đề xuất; khi bật thì ẩn ô giữa học phần).
 
-**Cài đặt**: mục tiêu GPA dài hạn (mặc định 8), tổng tín chỉ cần học (mặc định 92), mục tiêu từng kỳ (mặc định 8), trọng số giữa kỳ/cuối khóa (mặc định 40/60), xuất sao lưu, nhập sao lưu, đăng xuất.
+**Cài đặt**: mục tiêu GPA dài hạn (mặc định 8), mục tiêu từng kỳ (mặc định 8), trọng số giữa kỳ/cuối khóa (mặc định 40/60), xuất sao lưu, nhập sao lưu, đăng xuất.
 
 ## Cách tính
 - Điểm học phần = giữa học phần × 40% + cuối khóa × 60% (mình đề xuất, theo tỷ lệ trong file cũ; dùng chung cho mọi môn, đổi trọng số thì mọi môn được tính lại), làm tròn 1 chữ số thập phân, 0,05 làm tròn lên. Chỉ tính khi đủ cả hai điểm. Môn "Chỉ có điểm cuối": điểm học phần = điểm cuối.
 - Mọi môn đều tính vào GPA và tổng tín chỉ (bạn xác nhận không có môn ngoại lệ).
+- Tổng tín chỉ cần học được cộng tự động từ mọi môn trong danh sách (môn chưa nhập tín chỉ thì chưa cộng).
 - Môn đạt khi điểm học phần từ 4,0; dưới 4,0 là không đạt, điểm hiện màu đỏ.
 - GPA (thang 10) = tổng (điểm học phần × tín chỉ) / tổng tín chỉ của các môn đã có điểm, kể cả môn không đạt (mình đề xuất). Chưa có môn nào thì hiện "—".
 - Tín chỉ đã hoàn thành: chỉ môn đã có điểm và đạt (mình đề xuất).
