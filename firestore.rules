@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      // Replace OWNER_UID in the Firebase console only. Never commit the real value.
+      allow read, write: if request.auth != null && request.auth.uid == uid && uid == 'OWNER_UID';
+    }
+  }
+}
