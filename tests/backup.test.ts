@@ -49,3 +49,19 @@ test('settings without required credits are valid', () => {
   const settings = { targetGpa: 8, midtermWeight: 40, semesterTargets: {} };
   expect(parseBackup(JSON.stringify({ version: 1, exportedAt: '', subjects: [], settings })).ok).toBe(true);
 });
+test('names and codes typed with different Unicode forms are the same subject', () => {
+  const stored = [subject({ id: 'a', name: 'Toán rời rạc'.normalize('NFD'), code: 'ĐS01'.normalize('NFD') })];
+  const plan = planImport(stored, [input({ name: 'Toán rời rạc'.normalize('NFC'), code: '' })]);
+  expect(plan.add).toHaveLength(0);
+  const byCode = planImport(stored, [input({ name: 'Khác', code: 'ĐS01'.normalize('NFC') })]);
+  expect(byCode.add).toHaveLength(0);
+});
+test('imported text is stored in the composed form', () => {
+  const plan = planImport([], [input({ name: 'Toán'.normalize('NFD'), code: 'ĐS'.normalize('NFD') })]);
+  expect(plan.add[0]).toMatchObject({ name: 'Toán'.normalize('NFC'), code: 'ĐS'.normalize('NFC') });
+});
+test('a file can turn final only off', () => {
+  const stored = [subject({ id: 'a', code: 'M01', credits: 3, final: 9, finalOnly: true })];
+  const plan = planImport(stored, [input({ midterm: 7, final: 9, finalOnly: false })]);
+  expect(plan.update[0]).toMatchObject({ id: 'a', midterm: 7, finalOnly: false });
+});

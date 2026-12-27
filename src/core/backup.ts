@@ -42,7 +42,9 @@ export function parseBackup(text: string): { ok: true; data: Backup } | { ok: fa
   return { ok: true, data: { ...backup, subjects: backup.subjects.map(stripIds) } };
 }
 
-const norm = (text: string) => text.trim().toLocaleLowerCase('vi');
+/** Vietnamese letters can be typed composed or decomposed; both have to compare equal. */
+const tidy = (text: string) => text.trim().normalize('NFC');
+const norm = (text: string) => tidy(text).toLocaleLowerCase('vi');
 
 function sameName(a: SubjectInput, b: SubjectInput): boolean {
   if (norm(a.name) !== norm(b.name)) return false;
@@ -75,13 +77,13 @@ function findMatch<T extends SubjectInput>(list: T[], next: SubjectInput, ambigu
 function merge<T extends SubjectInput>(base: T, next: SubjectInput): T {
   return {
     ...base,
-    name: next.name.trim(),
-    code: next.code.trim() || base.code,
+    name: tidy(next.name),
+    code: tidy(next.code) || base.code,
     semester: next.semester ?? base.semester,
     credits: next.credits ?? base.credits,
     midterm: next.midterm ?? base.midterm,
     final: next.final ?? base.final,
-    finalOnly: next.finalOnly || base.finalOnly,
+    finalOnly: next.finalOnly,
   };
 }
 
