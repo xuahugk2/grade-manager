@@ -28,11 +28,11 @@ test('credits are required once there is a score', () => {
   expect(save).not.toHaveBeenCalled();
 });
 test('final only hides and clears the midterm', () => {
-  const { root, save } = start('#/subjects/x', [subject({ id: 'x', midterm: 5, final: 7 })]);
+  const { root, update } = start('#/subjects/x', [subject({ id: 'x', midterm: 5, final: 7 })]);
   field(root, 'finalOnly').click();
   expect(field(root, 'midterm').closest('label')!.hidden).toBe(true);
   click(root, 'Lưu môn');
-  expect(save).toHaveBeenCalledWith(expect.objectContaining({ id: 'x', midterm: null, finalOnly: true }));
+  expect(update).toHaveBeenCalledWith('x', { midterm: null, finalOnly: true });
 });
 test('delete asks first', () => {
   vi.stubGlobal('confirm', () => false);
@@ -42,21 +42,29 @@ test('delete asks first', () => {
   vi.unstubAllGlobals();
 });
 
-test('saving keeps fields that another device changed while the form was open', () => {
+test('only the fields changed in the form are written', () => {
   const old = subject({ id: 'x', name: 'Old', midterm: 8 });
-  const { root, store, save } = start('#/subjects/x', [old]);
-  store.saveSubject({ ...old, final: 9 });
+  const { root, store, update } = start('#/subjects/x', [old]);
+  store.updateSubject('x', { final: 9 });
   type(field(root, 'name'), 'New');
-  save.mockClear();
+  update.mockClear();
   click(root, 'Lưu môn');
-  expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: 'New', midterm: 8, final: 9 }));
+  expect(update).toHaveBeenCalledWith('x', { name: 'New' });
+});
+test('saving without a change writes nothing', () => {
+  const { root, save, update } = start('#/subjects/x', [subject({ id: 'x' })]);
+  click(root, 'Lưu môn');
+  expect(update).not.toHaveBeenCalled();
+  expect(save).not.toHaveBeenCalled();
+  expect(location.hash).toBe('#/subjects');
 });
 test('a subject deleted elsewhere is not brought back', () => {
-  const { root, store, save, text } = start('#/subjects/x', [subject({ id: 'x' })]);
+  const { root, store, save, update, text } = start('#/subjects/x', [subject({ id: 'x' })]);
   store.deleteSubject('x');
-  save.mockClear();
+  type(field(root, 'name'), 'New');
   click(root, 'Lưu môn');
   expect(save).not.toHaveBeenCalled();
+  expect(update).not.toHaveBeenCalled();
   expect(text()).toContain('Môn này đã bị xóa trên máy khác');
 });
 
@@ -77,8 +85,9 @@ test('changing a code to one in use is refused', () => {
 test('a subject that already shares a code can still be edited, and empty codes never clash', () => {
   const list = [subject({ id: 'x', code: 'A' }), subject({ id: 'y', code: 'A' }), subject({ id: 'z' })];
   const first = start('#/subjects/y', list);
+  fill(first.root, { name: 'Renamed' });
   click(first.root, 'Lưu môn');
-  expect(first.save).toHaveBeenCalled();
+  expect(first.update).toHaveBeenCalled();
   const second = start('#/subjects/new', list);
   fill(second.root, { name: 'New' });
   click(second.root, 'Lưu môn');

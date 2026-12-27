@@ -17,6 +17,12 @@ export type Settings = {
   semesterTargets: Record<string, number>;
 };
 
+/** Semester targets are merged one by one, the same way Firestore merges them. */
+export const applySettings = (settings: Settings, changes: Partial<Settings>): Settings => ({
+  ...settings, ...changes,
+  semesterTargets: { ...settings.semesterTargets, ...changes.semesterTargets },
+});
+
 export const DEFAULT_SEMESTER_TARGET = 8;
 export const DEFAULT_SETTINGS: Settings = {
   targetGpa: 8, midtermWeight: 40, semesterTargets: {},

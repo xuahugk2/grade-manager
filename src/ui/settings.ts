@@ -2,7 +2,7 @@ import { version } from '../../package.json';
 import { parseBackup, planImport, scoredWithoutCredits, toBackup } from '../core/backup';
 import { formatNum, parseScore } from '../core/grades';
 import { semesterSummaries } from '../core/summary';
-import type { Settings } from '../core/types';
+import { applySettings, type Settings } from '../core/types';
 import { h } from './dom';
 import type { Screen } from './screen';
 import { T } from './text';
@@ -15,16 +15,16 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
   notice = '';
   const finalWeight = h('p', { class: 'hint' }, T.finalWeight(100 - state.settings.midtermWeight));
 
-  /** `apply` returns the new settings, or null to refuse the value. */
+  /** `apply` returns what to change, or null to refuse the value. */
   const field = (name: string, label: string, shown: () => string, mode: string,
-    apply: (text: string) => Settings | null, error: string) => {
+    apply: (text: string) => Partial<Settings> | null, error: string) => {
     const input = h('input', { name, inputmode: mode, value: shown(), autocomplete: 'off' });
     input.addEventListener('change', () => {
-      const next = apply(input.value.trim());
-      message.textContent = next ? '' : error;
-      if (next) {
-        state.settings = next;
-        store.saveSettings(next);
+      const changes = apply(input.value.trim());
+      message.textContent = changes ? '' : error;
+      if (changes && Object.keys(changes).length) {
+        state.settings = applySettings(state.settings, changes);
+        store.saveSettings(changes);
       }
       input.value = shown();
       finalWeight.textContent = T.finalWeight(100 - state.settings.midtermWeight);
@@ -77,21 +77,20 @@ export const settingsScreen: Screen = ({ store, state, signOut }) => {
     h('section', { class: 'card' },
       field('targetGpa', T.targetGpa, () => formatNum(state.settings.targetGpa, 2), 'decimal', (text) => {
         const v = score(text);
-        return v === null ? null : { ...state.settings, targetGpa: v };
+        return v === null ? null : { targetGpa: v };
       }, T.errScore),
       field('midtermWeight', T.midtermWeight, () => String(state.settings.midtermWeight), 'numeric', (text) => {
         const v = whole(text, 0, 100);
         if (v === null) return null;
         return v === state.settings.midtermWeight || !confirm(T.confirmWeight)
-          ? state.settings : { ...state.settings, midtermWeight: v };
+          ? {} : { midtermWeight: v };
       }, T.errWeight),
       finalWeight),
     semesters.length ? h('section', { class: 'card' }, h('h2', {}, T.semesterTargets),
       ...semesters.map((n) => field(`semester-${n}`, T.semester(n),
         () => formatNum(state.settings.semesterTargets[n] ?? 8, 2), 'decimal', (text) => {
           const v = score(text);
-          return v === null ? null
-            : { ...state.settings, semesterTargets: { ...state.settings.semesterTargets, [n]: v } };
+          return v === null ? null : { semesterTargets: { [n]: v } };
         }, T.errScore))) : null,
     h('div', { class: 'two' },
       h('button', { class: 'secondary', onclick: exportFile }, T.exportBackup),
