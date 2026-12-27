@@ -2,7 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
   clearIndexedDbPersistence, collection, deleteDoc, doc, initializeFirestore, onSnapshot,
-  persistentLocalCache, persistentMultipleTabManager, setDoc, terminate, waitForPendingWrites, writeBatch,
+  persistentLocalCache, persistentMultipleTabManager, setDoc, terminate, updateDoc, waitForPendingWrites, writeBatch,
 } from 'firebase/firestore';
 import { DEFAULT_SETTINGS, type Settings, type Subject } from '../core/types';
 import { firebaseConfig } from './firebaseConfig';
@@ -48,17 +48,20 @@ export function initFirebase() {
         }, report);
         return () => { changed = () => {}; stopSubjects(); stopSettings(); };
       },
-      saveSubject({ id, ...data }) {
-        const ref = id ? doc(subjects, id) : doc(subjects);
-        setDoc(ref, { ...data, updatedAt: Date.now() }).catch(report);
+      saveSubject(subject) {
+        setDoc(doc(subjects), { ...subject, updatedAt: Date.now() }).catch(report);
+        sync.track();
+      },
+      updateSubject(id, changes) {
+        updateDoc(doc(subjects, id), { ...changes, updatedAt: Date.now() }).catch(report);
         sync.track();
       },
       deleteSubject(id) {
         deleteDoc(doc(subjects, id)).catch(report);
         sync.track();
       },
-      saveSettings(settings) {
-        setDoc(settingsDoc, settings).catch(report);
+      saveSettings(changes) {
+        setDoc(settingsDoc, changes, { merge: true }).catch(report);
         sync.track();
       },
       applyImport(plan, settings) {

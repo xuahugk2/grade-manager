@@ -1,6 +1,5 @@
 import type { SubjectInput } from '../core/backup';
 import { formatNum, parseScore, PASS_SCORE, subjectScore } from '../core/grades';
-import type { Subject } from '../core/types';
 import { h } from './dom';
 import type { Screen } from './screen';
 import { T } from './text';
@@ -87,12 +86,12 @@ export function editScreen(id: string | null): Screen {
       if (!current) {
         store.saveSubject(read());
       } else {
-        const latest = state.subjects.find((s) => s.id === current.id);
-        if (!latest) {
+        if (!state.subjects.some((s) => s.id === current.id)) {
           gone.textContent = T.errGone;
           return;
         }
-        store.saveSubject(keepRemoteChanges(latest, read()));
+        const changes = changedFields(read());
+        if (Object.keys(changes).length) store.updateSubject(current.id, changes);
       }
       go('#/subjects');
     };
@@ -120,13 +119,10 @@ export function editScreen(id: string | null): Screen {
     );
     update();
     const opened = current ? read() : null;
-    /** Fields left as they were when the form opened take the newest synced value. */
-    function keepRemoteChanges(latest: Subject, typed: SubjectInput): SubjectInput & { id: string } {
-      const result: Record<string, unknown> = { id: latest.id };
-      for (const key of Object.keys(typed) as (keyof SubjectInput)[]) {
-        result[key] = typed[key] === opened![key] ? latest[key] : typed[key];
-      }
-      return result as SubjectInput & { id: string };
+    /** Only these are written, so edits made on another device to other fields survive. */
+    function changedFields(typed: SubjectInput): Partial<SubjectInput> {
+      return Object.fromEntries(Object.entries(typed)
+        .filter(([key, v]) => v !== opened![key as keyof SubjectInput]));
     }
     return h('main', {},
       h('header', { class: 'top' },

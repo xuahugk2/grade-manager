@@ -25,7 +25,7 @@ test('changing the weight asks first', () => {
   vi.stubGlobal('confirm', () => true);
   const { root, saveSettings, text } = start('#/settings');
   type(field(root, 'midtermWeight'), '30', 'change');
-  expect(saveSettings).toHaveBeenCalledWith(expect.objectContaining({ midtermWeight: 30 }));
+  expect(saveSettings).toHaveBeenCalledWith({ midtermWeight: 30 });
   expect(text()).toContain('Trọng số cuối khóa: 70%');
   vi.unstubAllGlobals();
 });
@@ -81,4 +81,13 @@ test('a file may leave credits empty when the app already has them', async () =>
   await choose(root, file(entry({ final: 8, midterm: 7 })));
   expect(applyImport).toHaveBeenCalledTimes(1);
   vi.unstubAllGlobals();
+});
+
+test('changing one setting writes only that setting', () => {
+  const { root, saveSettings } = start('#/settings', [subject({ semester: 2 })]);
+  type(field(root, 'targetGpa'), '9', 'change');
+  expect(saveSettings).toHaveBeenLastCalledWith({ targetGpa: 9 });
+  type(field(root, 'semester-2'), '7', 'change');
+  expect(saveSettings).toHaveBeenLastCalledWith({ semesterTargets: { '2': 7 } });
+  expect(field(root, 'targetGpa').value).toBe('9,00');
 });

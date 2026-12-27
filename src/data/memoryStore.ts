@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS } from '../core/types';
+import { applySettings, DEFAULT_SETTINGS } from '../core/types';
 import type { State, Store } from './store';
 
 export function memoryStore(initial: Partial<State> = {}): Store {
@@ -16,18 +16,19 @@ export function memoryStore(initial: Partial<State> = {}): Store {
       return () => { listener = null; };
     },
     saveSubject(input) {
-      const saved = { ...input, id: input.id ?? `local-${nextId++}`, updatedAt: Date.now() };
-      const exists = state.subjects.some((s) => s.id === saved.id);
-      set({ subjects: exists ? state.subjects.map((s) => (s.id === saved.id ? saved : s)) : [...state.subjects, saved] });
+      set({ subjects: [...state.subjects, { ...input, id: `local-${nextId++}`, updatedAt: Date.now() }] });
+    },
+    updateSubject(id, changes) {
+      set({ subjects: state.subjects.map((s) => (s.id === id ? { ...s, ...changes, updatedAt: Date.now() } : s)) });
     },
     deleteSubject(id) {
       set({ subjects: state.subjects.filter((s) => s.id !== id) });
     },
-    saveSettings(settings) {
-      set({ settings });
+    saveSettings(changes) {
+      set({ settings: applySettings(state.settings, changes) });
     },
     applyImport(plan, settings) {
-      plan.update.forEach((s) => store.saveSubject(s));
+      plan.update.forEach(({ id, ...changes }) => store.updateSubject(id, changes));
       plan.add.forEach((s) => store.saveSubject(s));
       if (settings) set({ settings });
     },
