@@ -100,3 +100,11 @@ test('a link to a subject that does not exist says so', () => {
   expect(root.querySelector('form')).toBeNull();
   expect(root.querySelector('a.back')).not.toBeNull();
 });
+
+test('the score preview says when the subject is failed', () => {
+  const { root, text } = start('#/subjects/new');
+  fill(root, { final: '3', midterm: '3' });
+  expect(text()).toContain('Chưa đạt');
+  fill(root, { final: '8', midterm: '8' });
+  expect(text()).not.toContain('Chưa đạt');
+});
