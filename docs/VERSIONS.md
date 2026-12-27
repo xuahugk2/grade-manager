@@ -4,6 +4,7 @@ Newest first. Rules are in the [README](../README.md#versioning).
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5.4 | 2026-12-27 | Failed subjects are labelled in words, not only shown in red |
 | 1.5.3 | 2026-12-27 | Import matches Vietnamese text in any Unicode form and can turn "final only" off |
 | 1.5.2 | 2026-12-27 | Editing writes only the changed fields, so it no longer overwrites other devices or revives deleted subjects |
 | 1.5.1 | 2026-12-26 | Import refuses scored subjects without credits; a missing subject is explained |

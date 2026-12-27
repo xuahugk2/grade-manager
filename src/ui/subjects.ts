@@ -22,7 +22,9 @@ export const subjectsScreen: Screen = ({ state }) => {
             h('span', { class: 'between' },
               h('span', { class: 'name' }, s.name, s.code ? h('small', { class: 'code' }, s.code) : null),
               score === null ? h('small', {}, T.noScore)
-                : h('b', { class: failed ? 'fail' : '' }, formatNum(score, 1))),
+                : h('span', { class: 'mark' },
+                  failed ? h('small', { class: 'flag' }, T.notMet) : null,
+                  h('b', { class: failed ? 'fail' : '' }, formatNum(score, 1)))),
             h('span', { class: 'under' }, h('small', {}, T.creditCount(s.credits)),
               h('span', { class: 'meter' }, fill)));
         }))));

@@ -38,6 +38,7 @@ export function editScreen(id: string | null): Screen {
     const midtermField = field('midterm', T.midterm, num(current?.midterm ?? null), { inputmode: 'decimal', class: 'big' });
     const finalField = field('final', T.final, num(current?.final ?? null), { inputmode: 'decimal', class: 'big' });
     const preview = h('b', {});
+    const flag = h('small', {});
 
     const read = (): SubjectInput => {
       const score = (name: string) => {
@@ -60,7 +61,9 @@ export function editScreen(id: string | null): Screen {
       midtermField.hidden = finalOnly.checked;
       const score = subjectScore({ ...read(), id: '', updatedAt: 0 }, state.settings.midtermWeight);
       preview.textContent = formatNum(score, 1);
-      preview.className = score !== null && score < PASS_SCORE ? 'fail' : '';
+      const failed = score !== null && score < PASS_SCORE;
+      preview.className = failed ? 'fail' : '';
+      flag.textContent = failed ? T.notMet : '';
     };
 
     const save = (event: Event) => {
@@ -105,7 +108,7 @@ export function editScreen(id: string | null): Screen {
         field('credits', T.creditsField, num(current?.credits ?? null), { inputmode: 'numeric' })),
       h('label', { class: 'check' }, finalOnly, T.finalOnly),
       h('div', { class: 'two' }, midtermField, finalField),
-      h('div', { class: 'result' }, h('span', {}, T.score), preview),
+      h('div', { class: 'result' }, h('span', {}, T.score), h('span', { class: 'mark' }, flag, preview)),
       gone,
       h('button', { class: 'primary', type: 'submit' }, T.save),
       current ? h('button', {

@@ -64,6 +64,8 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .subject .name { min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
 .subject b { font-size: 20px; color: var(--teal); }
 .subject b.fail { color: var(--rose); }
+.mark { display: flex; flex: none; align-items: baseline; gap: 8px; }
+.subject .flag { color: var(--rose); font-weight: 600; }
 .subject small { flex: none; }
 .subject .code { display: block; }
 .under { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
@@ -105,6 +107,7 @@ input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--teal); }
   background: var(--teal); color: var(--paper); border-radius: 20px; }
 .result b { font-size: 36px; color: var(--gold); }
 .result b.fail { color: var(--rose-on-teal); }
+.result small { color: var(--rose-on-teal); font-size: 14px; font-weight: 600; }
 .error { color: var(--rose); font-size: 12px; }
 .message:empty, .error:empty { display: none; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; font-size: 14px; }

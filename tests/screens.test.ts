@@ -23,6 +23,13 @@ test('subject list groups, flags missing and failed scores', () => {
   expect(text()).toContain('Chưa xếp kỳ');
   expect(root.querySelector('.fail')!.textContent).toBe('3,0');
 });
+test('a failed subject says so in words, not only in colour', () => {
+  const { root } = start('#/subjects', list);
+  const rows = [...root.querySelectorAll('.subject')];
+  const flagged = rows.filter((r) => r.textContent!.includes('Chưa đạt'));
+  expect(flagged).toEqual(rows.filter((r) => r.classList.contains('failed')));
+  expect(flagged).toHaveLength(1);
+});
 test('empty state', () => {
   expect(start('#/subjects').text()).toContain('Chưa có môn nào. Thêm môn hoặc nhập file sao lưu.');
 });
